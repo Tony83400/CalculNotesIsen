@@ -9,7 +9,7 @@ module.exports = (req, res) => {
   if(req.method === 'OPTIONS') {res.setHeader('Allow','GET, OPTIONS');return res.status(204).end();}
   if(req.method !== 'GET') {res.setHeader('Allow','GET, OPTIONS');return res.status(405).json({error:'Méthode non autorisée.'});}
   const {prenom, nom}=req.query;
-  const valid=v=>typeof v==='string' && v.length>0 && v.length<=80 && /^[\p{L}\p{M}\p{N}' -]+$/u.test(v);
+  const valid=v=>typeof v==='string' && v.trim().length>0 && v.length<=80 && /^[\p{L}\p{M}\p{N}' -]+$/u.test(v);
   if(!valid(prenom)||!valid(nom))return res.status(400).json({error:'Prénom et nom invalides.'});
   const clean=v=>encodeURIComponent(v.trim().toLowerCase().replace(/[\s']+/g,'-'));
   const url=`https://ent.isen-mediterranee.fr/webaurion/ICS/${clean(prenom)}.${clean(nom)}.ics`;

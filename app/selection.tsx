@@ -27,8 +27,9 @@ export default function SelectionScreen() {
   const app = useAppData();
 
   const handleLogout = async () => {
-    await app.logout();
-    router.replace("/");
+    if (await app.logout()) {
+      router.replace("/");
+    }
   };
 
   return (
@@ -128,7 +129,7 @@ export default function SelectionScreen() {
             <View style={styles.cardTextContainer}>
               <Text style={styles.cardTitle}>Comparer les agendas</Text>
               <Text style={styles.cardDescription}>
-                Superposer l'emploi du temps d'autres étudiants
+                Superposer l’emploi du temps d’autres étudiants
               </Text>
             </View>
             <View style={styles.arrowContainer}>
@@ -150,6 +151,10 @@ export default function SelectionScreen() {
               <Text style={styles.logoutText}>Déconnexion</Text>
             </TouchableOpacity>
           </View>
+
+          {app.sessionError ? (
+            <Text style={styles.sessionErrorText}>{app.sessionError}</Text>
+          ) : null}
 
           <View style={styles.creditsContainer}>
             <Text style={styles.versionText}>CalculNotesISEN v2.5</Text>
@@ -319,6 +324,13 @@ const styles = StyleSheet.create({
     color: Colors.status.error,
     fontWeight: "700",
     fontSize: 14,
+  },
+  sessionErrorText: {
+    color: Colors.status.error,
+    fontSize: 13,
+    fontWeight: "600",
+    textAlign: "center",
+    marginBottom: 16,
   },
   creditsContainer: {
     alignItems: "center",

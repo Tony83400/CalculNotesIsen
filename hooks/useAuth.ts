@@ -22,11 +22,6 @@ export function useAuth() {
     try {
       await app.authenticate(id, pass, keepLogin);
       setPassword("");
-      if (app.year && Object.keys(app.majors).length > 0) {
-        router.replace("/selection");
-      } else {
-        router.replace("/selectionAnnee");
-      }
     } catch (e) {
       setErrorText(
         (e as Error).name === "AbortError"

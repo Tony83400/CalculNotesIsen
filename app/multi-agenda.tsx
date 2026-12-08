@@ -18,7 +18,6 @@ import {
   RefreshCw,
   Plus,
   X,
-  Users,
   Info,
 } from "lucide-react-native";
 

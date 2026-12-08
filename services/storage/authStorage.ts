@@ -31,9 +31,6 @@ export async function isTokenExpired() {
   const t = Number(await getStorageItem(tokenExpirationName));
   return !Number.isFinite(t) || t <= Date.now();
 }
-export async function canSilentLogin() {
-  return !!((await getId()) && (await getPasswordStorage()));
-}
 export const getId = () => getStorageItem(userName);
 export async function setId(value: string) {
   if (value !== (await getId())) invalidateDataScope();

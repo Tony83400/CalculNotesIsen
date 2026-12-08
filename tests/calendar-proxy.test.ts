@@ -37,6 +37,7 @@ it("rejects HTTP methods and invalid/query-array names without reaching upstream
   for (const [method, query, status] of [
     ["POST", { prenom: "Fictif", nom: "Test" }, 405],
     ["GET", { prenom: ["a", "b"], nom: "Test" }, 400],
+    ["GET", { prenom: "   ", nom: "Test" }, 400],
     ["GET", { prenom: "../a", nom: "Test" }, 400],
   ] as const) {
     const res = response();

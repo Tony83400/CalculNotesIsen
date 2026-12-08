@@ -165,7 +165,7 @@ export default function SelectionAnneeScreen() {
           <Text style={styles.welcomeText}>Configuration</Text>
           <Text style={styles.title}>Votre Cursus</Text>
           <Text style={styles.description}>
-            Sélectionnez votre année d'études et vos filières de rattachement.
+            Sélectionnez votre année d’études et vos filières de rattachement.
           </Text>
         </View>
 

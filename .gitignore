@@ -152,5 +152,6 @@ dist/
 
 .bench/
 dist-native/
+log_prebuild*.txt
 
 !assets/brand/*.png

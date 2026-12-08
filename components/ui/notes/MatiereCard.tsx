@@ -4,6 +4,7 @@ import Slider from "@react-native-community/slider";
 import { Pencil, RotateCcw } from "lucide-react-native";
 import { Colors } from "@/constants/Colors";
 import { Evaluations } from "@/types/note";
+import { parseGrade } from "@/utils/notes";
 
 interface MatiereCardProps {
   evaluationData: Evaluations[];
@@ -63,8 +64,8 @@ export default function MatiereCard({
           const formattedVal = val.replace(",", ".");
           setTempValue(formattedVal);
 
-          const n = parseFloat(formattedVal);
-          if (!isNaN(n) && n >= 0 && n <= 20) {
+          const n = parseGrade(formattedVal);
+          if (n !== null) {
             updateSimulation(id, n);
           }
         };

@@ -1,7 +1,6 @@
 import { CALENDAR_URL } from "../constants/Config";
 import { parseAgenda } from "../utils/agenda";
 import { timedFetch } from "./http";
-import { getId } from "./storage/authStorage";
 export async function fetchCalendar(
   prenom: string,
   nom: string,
@@ -29,9 +28,4 @@ export async function getAgendaFor(id: string, signal?: AbortSignal) {
       "L’agenda nécessite un identifiant de la forme prénom.nom.",
     );
   return fetchCalendar(name.slice(0, dot), name.slice(dot + 1), signal);
-}
-export async function getAgendaIsen(signal?: AbortSignal) {
-  const id = await getId();
-  if (!id) throw new Error("Connectez-vous pour accéder à votre agenda.");
-  return getAgendaFor(id, signal);
 }

@@ -16,10 +16,6 @@ vi.mock("expo-secure-store", () => ({
   setItemAsync: vi.fn(async () => {}),
   deleteItemAsync: vi.fn(async () => {}),
 }));
-vi.mock("expo-notifications", () => ({
-  setNotificationHandler: vi.fn(),
-  cancelAllScheduledNotificationsAsync: vi.fn(async () => {}),
-}));
 // React's act() environment for hook-level race tests.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const memory = new Map<string, string>();

@@ -54,7 +54,7 @@ export default function NotesScreen() {
             onPress={() => router.push("/selection")}
           >
             <Home size={20} color="#FFF" />
-            <Text style={styles.primaryButtonText}>Retour à l'accueil</Text>
+            <Text style={styles.primaryButtonText}>Retour à l’accueil</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

@@ -3,8 +3,7 @@ import { create, type ReactTestRenderer } from "react-test-renderer";
 import { beforeEach, it, expect, vi } from "vitest";
 import { AppDataProvider, useAppData } from "../providers/AppData";
 import * as storage from "../services/storage";
-import { getNotes, login } from "../services/isenApi";
-import { getAgendaFor } from "../services/agendaApi";
+import { getNotes } from "../services/isenApi";
 import { invalidateDataScope } from "../services/dataScope";
 import { restoreWebSession, clearWebSession } from "../services/webSession";
 
@@ -13,7 +12,7 @@ vi.mock("../services/webSession", () => ({
   clearWebSession: vi.fn(async () => {}),
 }));
 vi.mock("../services/isenApi", () => ({
-  getNotes: vi.fn(),
+  getNotes: vi.fn(async () => []),
   login: vi.fn(async () => ({ token: "fiction-token" })),
 }));
 vi.mock("../services/agendaApi", () => ({
@@ -65,6 +64,7 @@ async function configure(user: string) {
 beforeEach(async () => {
   seen.length = 0;
   localStorage.clear();
+  await storage.clearAuth();
   invalidateDataScope();
   vi.clearAllMocks();
 });
@@ -189,5 +189,33 @@ it("shows a logout failure instead of claiming the remembered session was remove
   });
   expect(app.sessionError).toContain("déconnexion");
   expect(app.user).toBe("fiction.camille");
+  await act(async () => renderer.unmount());
+});
+
+it("preserves curriculum when the same user relogs after expiration, but clears it on account change", async () => {
+  await configure("fiction.camille");
+  const renderer = await mount();
+  expect(app.year).toBe("ISEN4");
+  expect(app.semester).toBe("S7");
+
+  // Simulate session expiration clearing auth but leaving curriculum.
+  await act(async () => {
+    await storage.clearAuth();
+  });
+  expect(app.user).toBeNull();
+
+  await act(async () => {
+    await app.authenticate("fiction.camille", "secret", false);
+  });
+  expect(app.user).toBe("fiction.camille");
+  expect(app.year).toBe("ISEN4");
+  expect(app.semester).toBe("S7");
+
+  await act(async () => {
+    await app.authenticate("fiction.alex", "secret", false);
+  });
+  expect(app.user).toBe("fiction.alex");
+  expect(app.year).toBeNull();
+  expect(app.majors).toEqual({});
   await act(async () => renderer.unmount());
 });

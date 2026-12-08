@@ -25,10 +25,6 @@ import {
 import { validateStructure, validateNotes } from "../utils/notes";
 import type { Note, Ue } from "../types/note";
 import type { AgendaEvent } from "../types/agenda";
-import {
-  programmerNotifications,
-  cancelCourseNotifications,
-} from "../utils/notifications";
 
 type Status = "idle" | "loading" | "network" | "cache" | "error";
 interface Resource<T> {
@@ -67,6 +63,7 @@ function useAppState() {
   const noteFlight = useRef<Promise<void> | null>(null),
     agendaFlight = useRef<Promise<void> | null>(null);
   const expiring = useRef(false);
+  const lastUserRef = useRef<string | null>(null);
 
   const handleSessionExpired = useCallback(() => {
     if (expiring.current) return;
@@ -130,12 +127,7 @@ function useAppState() {
           const updatedAt = await storage.writeCache("agenda", id, data, g);
           assertCurrent(g, signal);
           setAgenda({ data, status: "network", updatedAt, error: null });
-          void programmerNotifications(data);
         } catch (e) {
-          if (e instanceof SessionExpiredError) {
-            handleSessionExpired();
-            return;
-          }
           if (g !== getDataGeneration() || signal.aborted) return;
           setAgenda((p) => ({
             ...p,
@@ -153,7 +145,7 @@ function useAppState() {
       });
       return task;
     },
-    [handleSessionExpired],
+    [],
   );
 
   useEffect(() => {
@@ -188,6 +180,7 @@ function useAppState() {
         ]);
         assertCurrent(generation, abort.signal);
         setUser(id);
+        if (id) lastUserRef.current = id;
         setYear(y);
         setSemester(s);
         setMajors(m || {});
@@ -250,17 +243,38 @@ function useAppState() {
   ) => {
     setSessionError(null);
     const g = getDataGeneration();
+    const normalized = username.trim().toLowerCase();
     const result = await login({
-      username: username.trim().toLowerCase(),
+      username: normalized,
       password,
       remember,
     });
     assertCurrent(g);
+    const [prevId, prevYear, prevSem, prevMajors, prevUrls] = await Promise.all(
+      [
+        storage.getId(),
+        storage.getSelectedYear(),
+        storage.getSelectedSemester(),
+        storage.getSelectedMajors(),
+        storage.getSelectedMajorsUrls(),
+      ],
+    );
+    assertCurrent(g);
+    const prevOwner = prevId || lastUserRef.current;
+    const sameUser = !prevOwner || prevOwner === normalized;
     await storage.clearAllStorage();
-    await cancelCourseNotifications();
-    await storage.setId(username.trim().toLowerCase());
+    lastUserRef.current = normalized;
+    await storage.setId(normalized);
     await storage.setToken(result.token);
     await storage.setPasswordStorage(remember ? password : "");
+    if (sameUser && prevYear && prevMajors && prevUrls) {
+      await storage.setSelectedYear(prevYear);
+      await storage.setSelectedMajors(prevMajors);
+      await storage.setSelectedMajorsUrls(prevUrls);
+      if (prevSem && prevMajors[prevSem]) {
+        await storage.setSelectedSemester(prevSem);
+      }
+    }
     invalidateDataScope();
   };
 
@@ -275,8 +289,8 @@ function useAppState() {
       return false;
     }
     controller.current?.abort();
+    lastUserRef.current = null;
     await storage.clearAllStorage();
-    await cancelCourseNotifications();
     invalidateDataScope();
     return true;
   };
