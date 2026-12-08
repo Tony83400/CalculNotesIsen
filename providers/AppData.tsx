@@ -15,6 +15,7 @@ import {
 } from "../services/dataScope";
 import * as storage from "../services/storage";
 import { getNotes, login } from "../services/isenApi";
+import { SessionExpiredError, setSessionExpiredHandler } from "../services/http";
 import { getAgendaFor } from "../services/agendaApi";
 import { restoreWebSession, clearWebSession } from "../services/webSession";
 import {
@@ -65,6 +66,22 @@ function useAppState() {
   const controller = useRef<AbortController | null>(null);
   const noteFlight = useRef<Promise<void> | null>(null),
     agendaFlight = useRef<Promise<void> | null>(null);
+  const expiring = useRef(false);
+
+  const handleSessionExpired = useCallback(() => {
+    if (expiring.current) return;
+    expiring.current = true;
+    controller.current?.abort();
+    setSessionError("Votre session a expiré. Veuillez vous reconnecter.");
+    void storage.clearAuth().finally(() => {
+      expiring.current = false;
+    });
+  }, []);
+
+  useEffect(() => {
+    setSessionExpiredHandler(handleSessionExpired);
+    return () => setSessionExpiredHandler(null);
+  }, [handleSessionExpired]);
 
   const refreshNotes = useCallback(
     (id: string, g: number, signal: AbortSignal) => {
@@ -78,6 +95,10 @@ function useAppState() {
           assertCurrent(g, signal);
           setNotes({ data, status: "network", updatedAt, error: null });
         } catch (e) {
+          if (e instanceof SessionExpiredError) {
+            handleSessionExpired();
+            return;
+          }
           if (g !== getDataGeneration() || signal.aborted) return;
           setNotes((p) => ({
             ...p,
@@ -95,7 +116,7 @@ function useAppState() {
       });
       return task;
     },
-    [],
+    [handleSessionExpired],
   );
 
   const refreshAgenda = useCallback(
@@ -111,6 +132,10 @@ function useAppState() {
           setAgenda({ data, status: "network", updatedAt, error: null });
           void programmerNotifications(data);
         } catch (e) {
+          if (e instanceof SessionExpiredError) {
+            handleSessionExpired();
+            return;
+          }
           if (g !== getDataGeneration() || signal.aborted) return;
           setAgenda((p) => ({
             ...p,
@@ -128,7 +153,7 @@ function useAppState() {
       });
       return task;
     },
-    [],
+    [handleSessionExpired],
   );
 
   useEffect(() => {

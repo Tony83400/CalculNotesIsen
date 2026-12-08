@@ -9,6 +9,14 @@ export class SessionExpiredError extends Error {
     this.name = "SessionExpiredError";
   }
 }
+let sessionExpiredHandler: (() => void) | null = null;
+export function setSessionExpiredHandler(handler: (() => void) | null) {
+  sessionExpiredHandler = handler;
+}
+function throwSessionExpired(): never {
+  sessionExpiredHandler?.();
+  throw new SessionExpiredError();
+}
 export async function timedFetch(
   url: string,
   init: RequestInit = {},
@@ -64,7 +72,7 @@ export function createAuthorizedRequest(deps: {
     const renewedInitially = !token || (await deps.expired());
     if (renewedInitially) token = await renewOnce();
     check();
-    if (!token) throw new SessionExpiredError();
+    if (!token) throwSessionExpired();
     let response = await deps.fetch(url, {
       headers: { Accept: "application/json", Token: token },
       signal,
@@ -82,7 +90,7 @@ export function createAuthorizedRequest(deps: {
         });
     }
     check();
-    if (response.status === 401) throw new SessionExpiredError();
+    if (response.status === 401) throwSessionExpired();
     if (!response.ok)
       throw new Error(`Service ISEN indisponible (${response.status}).`);
     return response;

@@ -41,6 +41,7 @@ export default function LoginScreen() {
     handleLogin,
     loginWithoutAccount,
   } = useAuth();
+  const displayedError = errorText || app.sessionError || "";
 
   useEffect(() => {
     if (app.ready && app.user) {
@@ -133,10 +134,10 @@ export default function LoginScreen() {
               </Text>
             </TouchableOpacity>
 
-            {errorText ? (
+            {displayedError ? (
               <View style={styles.errorContainer}>
                 <AlertCircle size={18} color={Colors.status.error} />
-                <Text style={styles.errorText}>{errorText}</Text>
+                <Text style={styles.errorText}>{displayedError}</Text>
               </View>
             ) : null}
 
@@ -159,7 +160,7 @@ export default function LoginScreen() {
               )}
             </TouchableOpacity>
 
-            {errorText ? (
+            {displayedError ? (
               <TouchableOpacity
                 style={styles.ghostButton}
                 onPress={loginWithoutAccount}
