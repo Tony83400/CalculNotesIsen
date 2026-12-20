@@ -10,6 +10,7 @@ interface MatiereSectionProps {
   simulatedNotes: Record<string, number | null>;
   updateSimulation: (id: string, val: number | null) => void;
   getMatiereColor: (moyenne: number | null | undefined) => string;
+  outsideStructure?: boolean;
 }
 
 const MatiereSection: React.FC<MatiereSectionProps> = ({
@@ -17,8 +18,10 @@ const MatiereSection: React.FC<MatiereSectionProps> = ({
   simulatedNotes,
   updateSimulation,
   getMatiereColor,
+  outsideStructure = false,
 }) => {
   const [expanded, setExpanded] = React.useState(false);
+  const outsideCode = outsideStructure ? matiere.evaluations?.[0]?.code : undefined;
 
   const hasActiveSimulation = React.useMemo(() => {
     return matiere.evaluations.some((ev: any) => {
@@ -55,9 +58,16 @@ const MatiereSection: React.FC<MatiereSectionProps> = ({
             />
           )}
           <BookOpen size={14} color={Colors.text.tertiary} />
-          <Text style={styles.matiereName} numberOfLines={1}>
-            {matiere.name}
-          </Text>
+          <View style={styles.matiereTitleContent}>
+            <Text style={styles.matiereName} numberOfLines={1}>
+              {matiere.name}
+            </Text>
+            {!!outsideCode && (
+              <Text style={styles.matiereCode} selectable>
+                {outsideCode}
+              </Text>
+            )}
+          </View>
         </View>
         <View style={styles.matiereScoreRow}>
           <Text
@@ -82,6 +92,7 @@ const MatiereSection: React.FC<MatiereSectionProps> = ({
             evaluationData={matiere.evaluations}
             simulatedNotes={simulatedNotes}
             updateSimulation={updateSimulation}
+            showCode={outsideStructure}
           />
         </View>
       )}
@@ -196,6 +207,7 @@ export default function UeCard({
             simulatedNotes={simulatedNotes}
             updateSimulation={updateSimulation}
             getMatiereColor={getMatiereColor}
+            outsideStructure={Boolean(Ue.outsideStructure)}
           />
         ))}
       </View>
@@ -328,12 +340,21 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 6,
   },
+  matiereTitleContent: {
+    flex: 1,
+    marginRight: 8,
+  },
   matiereName: {
     fontSize: 13,
     fontWeight: "600",
     color: Colors.text.secondary,
-    flex: 1,
     letterSpacing: -0.1,
+  },
+  matiereCode: {
+    fontSize: 10,
+    color: Colors.text.tertiary,
+    fontWeight: "500",
+    marginTop: 2,
   },
   matiereScoreRow: {
     alignItems: "flex-end",

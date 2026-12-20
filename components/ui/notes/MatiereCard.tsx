@@ -10,6 +10,7 @@ interface MatiereCardProps {
   evaluationData: Evaluations[];
   simulatedNotes: Record<string, number | null>;
   updateSimulation: (id: string, val: number | null) => void;
+  showCode?: boolean;
 }
 
 const getNoteColor = (note: number | undefined | null) => {
@@ -23,6 +24,7 @@ export default function MatiereCard({
   evaluationData,
   simulatedNotes,
   updateSimulation,
+  showCode = false,
 }: MatiereCardProps) {
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [tempValue, setTempValue] = React.useState<string>("");
@@ -77,8 +79,17 @@ export default function MatiereCard({
                 <Text style={styles.name} numberOfLines={2}>
                   {item.name}
                 </Text>
-                <View style={styles.coeffBadge}>
-                  <Text style={styles.coeffText}>coeff {item.coeff}</Text>
+                <View style={styles.metaRow}>
+                  <View style={styles.coeffBadge}>
+                    <Text style={styles.coeffText}>coeff {item.coeff}</Text>
+                  </View>
+                  {showCode && !!item.code && (
+                    <View style={styles.codeBadge}>
+                      <Text style={styles.codeText} selectable>
+                        {item.code}
+                      </Text>
+                    </View>
+                  )}
                 </View>
               </View>
 
@@ -252,8 +263,14 @@ const styles = StyleSheet.create({
     marginLeft: 2,
     fontWeight: "600",
   },
-  coeffBadge: {
+  metaRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 6,
     marginTop: 4,
+  },
+  coeffBadge: {
     alignSelf: "flex-start",
     backgroundColor: "#E2E8F0",
     paddingHorizontal: 5,
@@ -265,6 +282,20 @@ const styles = StyleSheet.create({
     color: Colors.text.secondary,
     fontWeight: "700",
     textTransform: "uppercase",
+  },
+  codeBadge: {
+    backgroundColor: Colors.primaryLight,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 5,
+    borderWidth: 0.5,
+    borderColor: Colors.primary + "30",
+    flexShrink: 1,
+  },
+  codeText: {
+    fontSize: 9,
+    color: Colors.primary,
+    fontWeight: "600",
   },
   sliderSection: {
     marginTop: 10,
